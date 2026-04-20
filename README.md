@@ -1,98 +1,156 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Hospital Management System — API Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+NestJS REST API backend for the Hospital Management System. Handles authentication, user management, and serves as the foundation for future hospital domain modules (appointments, patients, staff, etc.).
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Tech Stack
 
-## Description
+- **Framework**: NestJS (TypeScript)
+- **Database**: MySQL via TypeORM (`synchronize: true` in development)
+- **Auth**: Passport.js — Local strategy (login) + JWT (access & refresh tokens)
+- **Validation**: `class-validator` / `class-transformer`
+- **Rate limiting**: `@nestjs/throttler` — 5 req/min on all auth endpoints
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Prerequisites
 
-## Project setup
+- Node.js ≥ 20
+- MySQL running locally
+- `.env` file (copy `.env.example` and fill in values)
+
+## Setup
 
 ```bash
-$ npm install
+npm install
+cp .env.example .env   # then fill in your DB credentials and JWT secrets
 ```
 
-## Compile and run the project
+## Running
 
 ```bash
-# development
-$ npm run start
+# development (watch mode — recommended)
+npm run start:dev
 
-# watch mode
-$ npm run start:dev
+# debug mode
+npm run start:debug
 
-# production mode
-$ npm run start:prod
+# production
+npm run build && npm run start:prod
 ```
 
-## Run tests
+## Testing
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm run test          # unit tests
+npm run test:watch    # unit tests in watch mode
+npm run test:cov      # unit tests with coverage report
+npm run test:e2e      # end-to-end tests
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+## Code Quality
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm run lint          # ESLint + auto-fix
+npm run format        # Prettier
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+---
 
-## Resources
+## API Reference
 
-Check out a few resources that may come in handy when working with NestJS:
+Base URL: `http://localhost:<PORT>`
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+All endpoints that require authentication expect:
 
-## Support
+```
+Authorization: Bearer <accessToken>
+```
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+### Auth — `POST /auth/*`
 
-## Stay in touch
+Rate limited: **5 requests / minute** per IP across all auth endpoints.
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+| Method | Path                             | Auth                | Body                                         | Response                    |
+| ------ | -------------------------------- | ------------------- | -------------------------------------------- | --------------------------- |
+| POST   | `/auth/register`                 | —                   | `{ email, password, firstName?, lastName? }` | `201 { id, email, status }` |
+| POST   | `/auth/login`                    | —                   | `{ email, password }`                        | `200 LoginSuccess`          |
+| POST   | `/auth/refresh`                  | Bearer refreshToken | —                                            | `200 LoginSuccess`          |
+| POST   | `/auth/activate-account`         | —                   | `{ email, code }`                            | `200 LoginSuccess`          |
+| POST   | `/auth/verification-code/resend` | —                   | `{ email, type }`                            | `200`                       |
+| POST   | `/auth/forgot-password`          | —                   | `{ email }`                                  | `204`                       |
+| POST   | `/auth/reset-password`           | —                   | `{ email, code, newPassword }`               | `204`                       |
 
-## License
+**LoginSuccess** response shape:
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+```json
+{
+    "accessToken": "...",
+    "accessTokenExpiresIn": 900,
+    "refreshToken": "...",
+    "refreshTokenExpiresIn": 604800,
+    "userInfo": {
+        "id": "uuid",
+        "firstName": "John",
+        "lastName": "Doe",
+        "email": "john@example.com",
+        "emailVerified": true,
+        "roles": ["PATIENT"],
+        "status": "active",
+        "lastLogin": "2026-04-20T10:00:00.000Z",
+        "joinedAt": "2026-04-20T09:00:00.000Z"
+    }
+}
+```
+
+### Users — `/users/*`
+
+| Method | Path         | Auth | Role  | Body                                                | Response                    |
+| ------ | ------------ | ---- | ----- | --------------------------------------------------- | --------------------------- |
+| GET    | `/users/me`  | ✓    | any   | —                                                   | `200 UserInfo`              |
+| PATCH  | `/users/me`  | ✓    | any   | `{ firstName?, lastName? }`                         | `200 UserInfo`              |
+| DELETE | `/users/me`  | ✓    | any   | —                                                   | `204` (deactivates account) |
+| GET    | `/users`     | ✓    | ADMIN | —                                                   | `200 UserInfo[]`            |
+| POST   | `/users`     | ✓    | ADMIN | `{ email, password, roles, firstName?, lastName? }` | `201 UserInfo`              |
+| PATCH  | `/users/:id` | ✓    | ADMIN | `{ firstName?, lastName?, status?, roles? }`        | `200 UserInfo`              |
+| DELETE | `/users/:id` | ✓    | ADMIN | —                                                   | `204` (hard delete)         |
+
+---
+
+## Environment Variables
+
+See `.env.example` for all required variables. Key ones:
+
+| Variable                                      | Description                     |
+| --------------------------------------------- | ------------------------------- |
+| `DB_HOST` / `DB_PORT` / `DB_NAME`             | MySQL connection                |
+| `DB_USERNAME` / `DB_PASSWORD`                 | MySQL credentials               |
+| `JWT_ACCESS_SECRET`                           | HS256 secret for access tokens  |
+| `JWT_ACCESS_EXPIRES_IN`                       | e.g. `15m`                      |
+| `JWT_REFRESH_SECRET`                          | HS256 secret for refresh tokens |
+| `JWT_REFRESH_EXPIRES_IN`                      | e.g. `7d`                       |
+| `ACCOUNT_ACTIVATION_CODE_LIFETIME_IN_SECONDS` | Default `900` (15 min)          |
+| `PASSWORD_RESET_CODE_LIFETIME_IN_SECONDS`     | Default `600` (10 min)          |
+
+---
+
+## Project Structure
+
+```
+src/
+├── auth/               # Auth module — login, register, JWT, verification codes
+│   ├── decorators/     # @CurrentUser()
+│   ├── dto/            # LoginDto, RegisterDto, ActivateAccountDto, ...
+│   ├── entities/       # VerificationCodeEntity
+│   ├── enums/          # VerificationCodeTypeEnum
+│   ├── guards/         # LocalAuthGuard, JwtAuthGuard
+│   ├── interfaces/     # JwtPayloadInterface, LoginSuccessResponseInterface, ...
+│   └── strategies/     # LocalStrategy, JwtStrategy, JwtRefreshStrategy
+├── user/               # User module — CRUD, roles, profile
+│   ├── decorators/     # @Roles()
+│   ├── dto/            # UpdateProfileDto, AdminCreateUserDto, AdminUpdateUserDto
+│   ├── entities/       # UserEntity, UserRoleEntryEntity
+│   ├── enums/          # UserStatusEnum, UserRoleEnum
+│   ├── guards/         # RolesGuard
+│   └── interfaces/     # UserInfoInterface, CreateUserDataInterface
+├── common/             # Shared utilities
+├── database/           # TypeORM configuration
+└── main.ts             # Bootstrap
+```
