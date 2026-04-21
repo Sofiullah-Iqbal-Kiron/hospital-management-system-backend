@@ -111,6 +111,22 @@ export class UserController {
     }
 
     /**
+     * GET /users/:id
+     * Returns a single user by UUID.
+     * Restricted to ADMIN role.
+     */
+    @Get(":id")
+    @UseGuards(RolesGuard)
+    @Roles(UserRoleEnum.ADMIN)
+    async adminGetUser(@Param("id", ParseUUIDPipe) id: string): Promise<UserInfoInterface> {
+        const user = await this.userService.findByIdWithRoles(id)
+        if (!user) {
+            throw new NotFoundException("User not found.")
+        }
+        return this.toUserInfo(user)
+    }
+
+    /**
      * POST /users
      * Body: { email, password, firstName?, lastName?, roles }
      * Admin creates a new user with the given roles. Account is immediately ACTIVE.
